@@ -1,10 +1,35 @@
 import { NextRequest, NextResponse } from "next/server";
 
+/**
+ * Só aceita os links do Google Drive gerados por resolveImageUrl (lib/gdrive.ts).
+ * O endereço buscado é remontado a partir do ID, para a rota não servir de proxy para outros sites.
+ */
+function driveUrl(param: string): string | null {
+  try {
+    const { protocol, hostname, pathname, searchParams } = new URL(param);
+    const id = searchParams.get("id") ?? "";
+    const valido =
+      protocol === "https:" &&
+      hostname === "drive.google.com" &&
+      pathname === "/uc" &&
+      /^[\w-]{10,100}$/.test(id);
+    return valido ? `https://drive.google.com/uc?export=view&id=${id}` : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function GET(request: NextRequest) {
-  const url = request.nextUrl.searchParams.get("url");
+  const param = request.nextUrl.searchParams.get("url");
+
+  if (!param) {
+    return NextResponse.json({ error: "URL ausente" }, { status: 400 });
+  }
+
+  const url = driveUrl(param);
 
   if (!url) {
-    return NextResponse.json({ error: "URL ausente" }, { status: 400 });
+    return NextResponse.json({ error: "Só são aceitas imagens do Google Drive" }, { status: 400 });
   }
 
   try {

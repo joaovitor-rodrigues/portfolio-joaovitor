@@ -47,7 +47,7 @@ export default function Galeria({ fotos, titulo }: { fotos: string[]; titulo: st
 
   return (
     <>
-      <div className={fotos.length === 1 ? "" : "columns-2 lg:columns-3 gap-3 sm:gap-4"}>
+      <div className={fotos.length === 1 ? "" : "columns-1 sm:columns-2 lg:columns-3 gap-4"}>
         {fotos.map((url, i) => (
           <button
             key={url + i}
@@ -56,7 +56,7 @@ export default function Galeria({ fotos, titulo }: { fotos: string[]; titulo: st
             }}
             type="button"
             onClick={() => abrir(i)}
-            className="group relative block w-full overflow-hidden rounded-lg bg-[#F0F0F4] break-inside-avoid mb-3 sm:mb-4 scroll-my-20"
+            className="group relative block w-full overflow-hidden rounded-xl bg-[#F8F8FA] break-inside-avoid mb-4 scroll-my-20"
             aria-label={`Ampliar foto ${i + 1} de ${fotos.length}`}
           >
             <SmartImage
@@ -65,12 +65,21 @@ export default function Galeria({ fotos, titulo }: { fotos: string[]; titulo: st
               widths={[480, 800, 1200, 2000]}
               sizes={
                 fotos.length === 1
-                  ? "(min-width: 1152px) 1104px, 100vw"
-                  : "(min-width: 1152px) 357px, (min-width: 1024px) 33vw, 50vw"
+                  ? "(min-width: 1024px) 976px, 100vw"
+                  : "(min-width: 1024px) 315px, (min-width: 640px) 50vw, 100vw"
               }
               reserveSpace
-              className="w-full h-auto block transition duration-500 ease-out group-hover:scale-[1.03]"
+              className="w-full h-auto block transition duration-500 ease-out group-hover:scale-105"
             />
+            <span className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
+              <svg
+                aria-hidden="true"
+                className="w-8 h-8 text-white opacity-0 group-hover:opacity-100 transition-opacity drop-shadow-lg"
+                fill="none" stroke="currentColor" viewBox="0 0 24 24"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+              </svg>
+            </span>
           </button>
         ))}
       </div>

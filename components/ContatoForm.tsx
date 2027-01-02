@@ -10,7 +10,7 @@ interface Props {
 }
 
 const CAMPO =
-  "w-full border border-[#9CA3AF] rounded-lg px-4 py-3 text-base bg-white placeholder:text-[#6B7280] focus:outline-none focus:border-purple-600 focus:ring-2 focus:ring-purple-300 transition";
+  "w-full border border-[#E5E7EB] rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-purple-300 focus:border-purple-400 transition";
 
 export default function ContatoForm({ formspreeId, email }: Props) {
   const { preparar, navegar } = useNavegacao();
@@ -39,31 +39,26 @@ export default function ContatoForm({ formspreeId, email }: Props) {
   }
 
   return (
-    <form onSubmit={enviar} className="space-y-5">
-      <div className="grid sm:grid-cols-2 gap-5">
-        <Campo rotulo="Nome" name="nome" type="text" autoComplete="name" required />
-        <Campo rotulo="E-mail" name="email" type="email" autoComplete="email" required />
-      </div>
+    <form onSubmit={enviar} className="space-y-4">
+      <Campo rotulo="Nome" name="nome" type="text" autoComplete="name" required placeholder="Seu nome" />
+      <Campo rotulo="E-mail" name="email" type="email" autoComplete="email" required placeholder="seu@email.com" />
       <div>
-        <label htmlFor="mensagem" className="block text-sm font-medium mb-1.5">
+        <label htmlFor="mensagem" className="block text-sm font-medium text-[#374151] mb-1">
           Mensagem
         </label>
         <textarea
           id="mensagem"
           name="mensagem"
           required
-          rows={6}
-          aria-describedby="dica-mensagem"
-          className={`${CAMPO} resize-y`}
+          rows={5}
+          className={`${CAMPO} resize-none`}
+          placeholder="Conte sobre seu projeto..."
         />
-        <p id="dica-mensagem" className="mt-1.5 text-sm text-[#6B7280]">
-          Ajuda saber o tipo de projeto, a cidade e a data prevista.
-        </p>
       </div>
 
-      <div role="alert">
+      <div role="alert" className="!mt-0">
         {erro && (
-          <p className="text-sm text-[#B91C1C]">
+          <p className="mt-4 text-sm text-red-600">
             A mensagem não foi enviada. Confira sua conexão e tente de novo
             {email && (
               <>
@@ -81,7 +76,7 @@ export default function ContatoForm({ formspreeId, email }: Props) {
       <button
         type="submit"
         disabled={enviando}
-        className="w-full sm:w-auto px-7 py-3.5 bg-purple-600 hover:bg-purple-700 disabled:opacity-60 disabled:cursor-not-allowed text-white font-medium rounded-lg transition-colors"
+        className="px-6 py-3 bg-purple-600 hover:bg-purple-700 disabled:opacity-60 disabled:cursor-not-allowed text-white font-medium rounded-lg transition-colors"
       >
         {enviando ? "Enviando…" : "Enviar mensagem"}
       </button>
@@ -92,7 +87,7 @@ export default function ContatoForm({ formspreeId, email }: Props) {
 function Campo({ rotulo, name, ...resto }: ComponentProps<"input"> & { rotulo: string; name: string }) {
   return (
     <div>
-      <label htmlFor={name} className="block text-sm font-medium mb-1.5">
+      <label htmlFor={name} className="block text-sm font-medium text-[#374151] mb-1">
         {rotulo}
       </label>
       <input id={name} name={name} className={CAMPO} {...resto} />

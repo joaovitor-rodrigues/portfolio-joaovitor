@@ -84,15 +84,6 @@ html[data-transicao="foto"] .foto-aberta { view-transition-name: foto; }
   object-fit: cover;
 }
 
-/* Primeira visita: o quadro abre de widescreen até o tamanho cheio */
-@keyframes abrir-quadro {
-  from { clip-path: inset(22% 0 round 0.75rem); }
-  to   { clip-path: inset(0 round 0.75rem); }
-}
-html:not([data-navegou]) .abrir-quadro {
-  animation: abrir-quadro 1s cubic-bezier(0.65, 0, 0.15, 1) 0.1s both;
-}
-
 /* Rede lenta: a página atual continua utilizável e esta barra mostra que a próxima está vindo */
 .barra-carregando {
   position: fixed;
@@ -115,7 +106,6 @@ html:not([data-navegou]) .abrir-quadro {
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) { animation: none !important; }
-  html:not([data-navegou]) .abrir-quadro,
   .lb-enter-right,
   .lb-enter-left { animation: none; }
 }

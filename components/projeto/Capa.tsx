@@ -11,12 +11,12 @@ export default function Capa({ slug, src, titulo }: { slug: string; src: string;
   );
 
   return (
-    <div data-capa={slug} className="relative aspect-video overflow-hidden rounded-xl bg-[#F0F0F4]">
+    <div data-capa={slug} className="relative aspect-video overflow-hidden rounded-xl bg-[#F8F8FA]">
       <SmartImage
         src={src}
         alt={`Cena de ${titulo}`}
         widths={[800, 1200, 2000]}
-        sizes="(min-width: 1152px) 1104px, 100vw"
+        sizes="(min-width: 1024px) 976px, 100vw"
         preview={preview}
         priority
         className="w-full h-full object-cover transition-opacity duration-300"

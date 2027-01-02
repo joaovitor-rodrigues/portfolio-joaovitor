@@ -66,9 +66,6 @@ export default function NavegacaoProvider({ children }: { children: ReactNode })
   const rolagens = useRef(new Map<string, number>());
 
   const aoTrocar = useCallback(() => {
-    if (enderecoNaTela.current && enderecoNaTela.current !== enderecoAtual()) {
-      document.documentElement.dataset.navegou = "";
-    }
     enderecoNaTela.current = enderecoAtual();
     clearTimeout(barra.current);
     setCarregando(false);

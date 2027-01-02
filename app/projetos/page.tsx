@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { cache } from "react";
+import { Suspense, cache } from "react";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import ProjectGrid from "@/components/ProjectGrid";
@@ -42,39 +42,66 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 
 export default async function ProjetosPage({ searchParams }: Props) {
   const { publicados, categorias } = await carregar();
-  const categoria = categorias.find((c) => c.slug === searchParams.categoria);
-  const funcao = searchParams.funcao;
+  let projetos = publicados;
 
-  const projetos = publicados.filter(
-    (p) =>
-      (!categoria || p.categorias.includes(categoria.id)) && (!funcao || p.funcaoRealizada === funcao)
-  );
+  if (searchParams.categoria) {
+    const cat = categorias.find((c) => c.slug === searchParams.categoria);
+    if (cat) projetos = projetos.filter((p) => p.categorias.includes(cat.id));
+  }
+
+  if (searchParams.funcao) {
+    projetos = projetos.filter((p) => p.funcaoRealizada === searchParams.funcao);
+  }
+
+  const currentCat = searchParams.categoria
+    ? categorias.find((c) => c.slug === searchParams.categoria)
+    : null;
+
+  const titulo = searchParams.funcao
+    ? searchParams.funcao
+    : currentCat
+    ? currentCat.nome
+    : "Projetos";
 
   return (
     <>
       <Nav />
-      <main id="conteudo" className="max-w-6xl mx-auto px-5 sm:px-6 pt-10 sm:pt-16">
-        <h1 className="font-display text-4xl sm:text-5xl tracking-tight">{funcao ?? "Projetos"}</h1>
-
-        <div className="mt-8 mb-10">
-          {funcao ? (
-            <LinkSuave href="/projetos" tipo="filtro" className="inline-block py-2 text-purple-700 underline underline-offset-4">
-              Ver todas as funções
-            </LinkSuave>
-          ) : (
-            <CategoryFilter categorias={categorias} atual={categoria?.slug} total={publicados.length} />
+      <main id="conteudo" className="max-w-6xl mx-auto px-6 py-16">
+        <div className="mb-10">
+          <h1 className="font-display text-4xl font-normal text-[#111118]">{titulo}</h1>
+          {(searchParams.funcao || searchParams.categoria) && (
+            <p className="mt-2 text-[#6B7280]">
+              {projetos.length} {projetos.length === 1 ? "projeto" : "projetos"}
+            </p>
           )}
         </div>
 
-        {projetos.length > 0 ? (
-          <ProjectGrid projetos={projetos} />
-        ) : (
-          <p className="py-24 text-center text-[#6B7280]">
-            Nenhum projeto aqui ainda.{" "}
-            <LinkSuave href="/projetos" className="text-purple-700 underline underline-offset-4">
-              Ver todos os projetos
+        {!searchParams.funcao && (
+          <div className="mb-8">
+            <Suspense fallback={null}>
+              <CategoryFilter categorias={categorias} />
+            </Suspense>
+          </div>
+        )}
+
+        {searchParams.funcao && (
+          <div className="mb-8">
+            <LinkSuave
+              href="/projetos"
+              tipo="filtro"
+              className="inline-flex items-center gap-2 text-sm text-[#6B7280] hover:text-purple-600 transition-colors border border-[#E5E7EB] px-3 py-1.5 rounded-full"
+            >
+              ← Todas as funções
             </LinkSuave>
-          </p>
+          </div>
+        )}
+
+        {projetos.length > 0 ? (
+          <ProjectGrid projetos={projetos} categorias={categorias} />
+        ) : (
+          <div className="text-center py-24 text-[#9CA3AF]">
+            <p className="text-lg">Nenhum projeto encontrado.</p>
+          </div>
         )}
       </main>
       <Footer />

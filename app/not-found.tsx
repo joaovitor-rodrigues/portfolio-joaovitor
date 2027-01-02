@@ -15,7 +15,7 @@ export default function NotFound() {
           Ir para o início
         </LinkSuave>
       </Aviso>
-      <Footer convite={false} />
+      <Footer />
     </>
   );
 }

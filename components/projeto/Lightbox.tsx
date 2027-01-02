@@ -19,7 +19,7 @@ interface Props {
 }
 
 const BOTAO =
-  "flex items-center justify-center w-12 h-12 rounded-full text-white/80 hover:text-white bg-black/40 hover:bg-white/15 transition-colors focus-visible:outline-white";
+  "flex items-center justify-center w-12 h-12 rounded-full text-white/70 hover:text-white hover:bg-white/10 transition-colors focus-visible:outline-white";
 
 export default function Lightbox({ fotos, titulo, indice, miniatura, onTrocar, onFechar }: Props) {
   const dialogo = useRef<HTMLDivElement>(null);
@@ -35,6 +35,12 @@ export default function Lightbox({ fotos, titulo, indice, miniatura, onTrocar, o
     },
     [indice, onTrocar, total]
   );
+
+  function ir(i: number) {
+    if (i === indice) return;
+    setDirecao(i > indice ? "lb-enter-right" : "lb-enter-left");
+    onTrocar(i);
+  }
 
   // Trava a rolagem da página e leva o foco para dentro da galeria
   useEffect(() => {
@@ -102,7 +108,7 @@ export default function Lightbox({ fotos, titulo, indice, miniatura, onTrocar, o
           e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
       }}
       onTouchEnd={aoSoltar}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/[0.94] outline-none"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/[0.92] backdrop-blur-md outline-none"
     >
       <Foto
         key={indice}
@@ -112,20 +118,32 @@ export default function Lightbox({ fotos, titulo, indice, miniatura, onTrocar, o
         className={direcao}
       />
 
-      <p aria-live="polite" className="absolute top-6 left-6 text-sm text-white/80 tabular-nums">
-        {indice + 1} de {total}
+      <p aria-live="polite" className="absolute top-4 left-1/2 -translate-x-1/2 text-sm text-white/70 tabular-nums tracking-wide">
+        {indice + 1} / {total}
       </p>
       <button type="button" aria-label="Fechar" onClick={parar(() => onFechar(indice))} className={`${BOTAO} absolute top-3 right-3`}>
         <Icone d="M6 18L18 6M6 6l12 12" />
       </button>
       {total > 1 && (
         <>
-          <button type="button" aria-label="Foto anterior" onClick={parar(() => andar(-1))} className={`${BOTAO} absolute left-3 bottom-4 sm:bottom-auto`}>
+          <button type="button" aria-label="Foto anterior" onClick={parar(() => andar(-1))} className={`${BOTAO} absolute left-2 sm:left-4`}>
             <Icone d="M15 19l-7-7 7-7" />
           </button>
-          <button type="button" aria-label="Próxima foto" onClick={parar(() => andar(1))} className={`${BOTAO} absolute right-3 bottom-4 sm:bottom-auto`}>
+          <button type="button" aria-label="Próxima foto" onClick={parar(() => andar(1))} className={`${BOTAO} absolute right-2 sm:right-4`}>
             <Icone d="M9 5l7 7-7 7" />
           </button>
+          {/* Só para o mouse: pelo teclado, as setas já percorrem as fotos */}
+          <div aria-hidden="true" className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center">
+            {fotos.map((_, i) => (
+              <span key={i} onClick={parar(() => ir(i))} className="p-1 py-2.5 cursor-pointer">
+                <span
+                  className={`block h-1.5 rounded-full transition-all duration-300 ${
+                    i === indice ? "w-5 bg-white" : "w-1.5 bg-white/30 hover:bg-white/60"
+                  }`}
+                />
+              </span>
+            ))}
+          </div>
         </>
       )}
     </div>
@@ -156,7 +174,7 @@ function Foto({ src, alt, miniatura, className }: FotoProps) {
   return (
     <div
       onClick={(e) => e.stopPropagation()}
-      className={`foto-aberta relative overflow-hidden rounded-lg bg-cover bg-center ${className}`}
+      className={`foto-aberta relative overflow-hidden rounded-xl shadow-2xl bg-cover bg-center ${className}`}
       style={{
         aspectRatio: proporcao,
         width: `min(92vw, ${84 * proporcao}vh)`,
@@ -164,7 +182,7 @@ function Foto({ src, alt, miniatura, className }: FotoProps) {
       }}
     >
       {!carregada && !inicial && (
-        <span aria-hidden="true" className="absolute inset-0 rounded-lg bg-white/10 animate-pulse" />
+        <span aria-hidden="true" className="absolute inset-0 rounded-xl bg-white/10 animate-pulse" />
       )}
       <img
         src={src}

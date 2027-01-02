@@ -74,7 +74,7 @@ export default function Lightbox({ images, index, onClose, onPrev, onNext, onJum
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/92 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/[0.92] backdrop-blur-md"
       onClick={onClose}
     >
       {/* Contador */}

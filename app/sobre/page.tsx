@@ -1,86 +1,87 @@
+import type { Metadata } from "next";
+import { cache } from "react";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
-import { get } from "@/lib/sobre";
 import SmartImage from "@/components/SmartImage";
+import { get } from "@/lib/sobre";
 import { applyCropStyles } from "@/lib/fotoCrop";
+import { NOME, metadados, resumir } from "@/lib/seo";
+
+const getSobre = cache(get);
+
+export async function generateMetadata(): Promise<Metadata> {
+  const sobre = await getSobre();
+  return metadados({
+    titulo: "Sobre",
+    descricao: resumir(sobre.paragrafos[0] ?? `Conheça ${NOME}, produtor e realizador audiovisual.`),
+    caminho: "/sobre",
+    imagem: sobre.fotoUrl,
+    tipo: "profile",
+  });
+}
 
 export default async function SobrePage() {
-  const sobre = await get();
+  const sobre = await getSobre();
+  const { imgStyle } = applyCropStyles(sobre.fotoCrop ?? { x: 50, y: 50, scale: 1 });
 
   return (
     <>
       <Nav />
-      <main className="max-w-6xl mx-auto px-6 py-16">
-        <h1 className="font-display text-4xl font-normal text-[#111118] mb-16">Sobre</h1>
+      <main id="conteudo" className="max-w-6xl mx-auto px-5 sm:px-6 pt-10 sm:pt-16">
+        <div className="grid gap-10 lg:grid-cols-12 lg:gap-12 items-start">
+          <div className="lg:col-span-7">
+            <h1 className="font-display text-4xl sm:text-5xl tracking-tight">
+              {sobre.mostrarBio ? sobre.titulo : "Sobre"}
+            </h1>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
-          {/* Coluna esquerda: bio + habilidades */}
-          <div>
             {sobre.mostrarBio && (
-              <>
-                <h2 className="font-display text-3xl font-normal text-[#111118] mb-6">
-                  {sobre.titulo}
-                </h2>
-                <div className="space-y-4 text-[#374151] leading-relaxed">
-                  {sobre.paragrafos.map((p, idx) => (
-                    <p key={idx}>{p}</p>
-                  ))}
-                </div>
-              </>
+              <div className="mt-8 space-y-5 text-lg text-[#374151] leading-relaxed max-w-[65ch]">
+                {sobre.paragrafos.map((p, i) => (
+                  <p key={i}>{p}</p>
+                ))}
+              </div>
             )}
 
-            {sobre.mostrarHabilidades && (
-              <div className={sobre.mostrarBio ? "mt-10" : ""}>
-                <h3 className="text-sm font-semibold text-[#9CA3AF] uppercase tracking-wider mb-4">
-                  Habilidades
-                </h3>
-                <div className="flex flex-wrap gap-2">
+            {sobre.mostrarHabilidades && sobre.habilidades.length > 0 && (
+              <section className="mt-14">
+                <h2 className="font-display text-2xl tracking-tight">O que eu faço</h2>
+                <ul className="mt-4 grid sm:grid-cols-2 gap-x-8">
                   {sobre.habilidades.map((h) => (
-                    <span
-                      key={h}
-                      className="px-3 py-1.5 bg-[#F8F8FA] border border-[#E5E7EB] text-sm text-[#374151] rounded-full"
-                    >
+                    <li key={h} className="py-3 border-t border-[#E5E7EB] text-[#374151]">
                       {h}
-                    </span>
+                    </li>
                   ))}
-                </div>
-              </div>
+                </ul>
+              </section>
             )}
           </div>
 
-          {/* Coluna direita: foto + stats */}
           {(sobre.mostrarFoto || sobre.mostrarStats) && (
-            <div>
-              {sobre.mostrarFoto && (
-                <div className="relative aspect-[3/4] bg-[#F8F8FA] rounded-2xl border border-[#E5E7EB] overflow-hidden">
-                  {sobre.fotoUrl && (() => {
-                    const { imgStyle } = applyCropStyles(
-                      sobre.fotoCrop ?? { x: 50, y: 50, scale: 1 }
-                    );
-                    return (
-                      <SmartImage
-                        src={sobre.fotoUrl}
-                        alt="Foto de perfil"
-                        widths={[800, 1200, 2000]}
-                        // Foto deitada recortada em pé: precisa ser mais larga que o quadro
-                        sizes="(min-width: 1024px) 1200px, 200vw"
-                        priority
-                        style={imgStyle}
-                      />
-                    );
-                  })()}
+            <div className="lg:col-span-5 lg:sticky lg:top-24">
+              {sobre.mostrarFoto && sobre.fotoUrl && (
+                <div className="relative aspect-[3/4] bg-[#F0F0F4] rounded-xl overflow-hidden">
+                  <SmartImage
+                    src={sobre.fotoUrl}
+                    alt={NOME}
+                    widths={[800, 1200, 2000]}
+                    // Foto deitada recortada em pé: precisa ser mais larga que o quadro
+                    sizes="(min-width: 1024px) 1200px, 200vw"
+                    priority
+                    className="transition-opacity duration-500"
+                    style={imgStyle}
+                  />
                 </div>
               )}
 
               {sobre.mostrarStats && (
-                <div className={`grid grid-cols-3 gap-4 text-center ${sobre.mostrarFoto ? "mt-6" : ""}`}>
-                  {sobre.stats.map((stat) => (
-                    <div key={stat.label} className="p-4 bg-[#F8F8FA] rounded-xl border border-[#E5E7EB]">
-                      <p className="font-display text-2xl font-normal text-purple-600">{stat.valor}</p>
-                      <p className="text-xs text-[#9CA3AF] mt-1">{stat.label}</p>
+                <dl className="grid grid-cols-3 gap-4 mt-6">
+                  {sobre.stats.map((s) => (
+                    <div key={s.label} className="flex flex-col-reverse justify-end">
+                      <dt className="text-sm text-[#6B7280]">{s.label}</dt>
+                      <dd className="font-display text-3xl text-purple-700">{s.valor}</dd>
                     </div>
                   ))}
-                </div>
+                </dl>
               )}
             </div>
           )}

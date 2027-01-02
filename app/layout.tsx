@@ -1,7 +1,9 @@
 export const dynamic = "force-dynamic";
 
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
+import NavegacaoProvider from "@/components/transicoes/Navegacao";
+import { NOME, SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
 const inter = Inter({
@@ -17,8 +19,13 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: "João Vitor Rodrigues — Portfólio",
-  description: "Diretor de Fotografia, Cineasta e Criador Visual",
+  metadataBase: new URL(SITE_URL),
+  title: `${NOME} | Produtor e realizador audiovisual`,
+  description: "Produtor e realizador audiovisual em Porto Alegre.",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#ffffff",
 };
 
 export default function RootLayout({
@@ -29,7 +36,14 @@ export default function RootLayout({
   return (
     <html lang="pt-BR">
       <body className={`${inter.variable} ${spaceGrotesk.variable} font-sans antialiased bg-white text-[#111118]`}>
-        {children}
+        {/* Fica fora das páginas: o Next leva o foco ao primeiro elemento da página nova */}
+        <a
+          href="#conteudo"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-purple-600 focus:text-white"
+        >
+          Pular para o conteúdo
+        </a>
+        <NavegacaoProvider>{children}</NavegacaoProvider>
       </body>
     </html>
   );

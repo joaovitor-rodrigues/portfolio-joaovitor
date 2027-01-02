@@ -12,8 +12,14 @@ body {
   background: var(--background);
 }
 
+/* Reserva o espaço da barra de rolagem: abrir a galeria não empurra a página */
 html {
-  scroll-behavior: smooth;
+  scrollbar-gutter: stable;
+}
+
+:focus-visible {
+  outline: 2px solid #7C3AED;
+  outline-offset: 3px;
 }
 
 @layer utilities {
@@ -44,4 +50,72 @@ html {
 }
 @media (prefers-reduced-motion: reduce) {
   .skeleton { animation: none; }
+}
+
+/* ---------- Transições ---------- */
+
+/* Nomes só existem durante a transição, para cada tipo mover apenas o que interessa */
+html[data-transicao]:not([data-transicao="foto"]) .cabecalho { view-transition-name: cabecalho; }
+html[data-transicao]:not([data-transicao="foto"]) .nav-marca { view-transition-name: nav-marca; }
+html[data-transicao="filtro"] [data-card] { view-transition-name: var(--card); }
+html[data-transicao="foto"] .foto-aberta { view-transition-name: foto; }
+
+::view-transition-group(*) {
+  animation-duration: 0.45s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+::view-transition-group(cabecalho) { z-index: 10; }
+::view-transition-group(nav-marca) { z-index: 11; }
+
+@keyframes sumir   { to   { opacity: 0; } }
+@keyframes aparecer { from { opacity: 0; } }
+::view-transition-old(root) { animation: sumir 0.2s ease both; }
+::view-transition-new(root) { animation: aparecer 0.35s ease both; }
+
+/* O still do card cresce até virar a capa; o recorte acompanha a proporção */
+::view-transition-group(capa) { animation-duration: 0.55s; }
+::view-transition-image-pair(capa) { border-radius: 0.75rem; overflow: clip; }
+::view-transition-old(capa),
+::view-transition-new(capa),
+::view-transition-old(foto),
+::view-transition-new(foto) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Primeira visita: o quadro abre de widescreen até o tamanho cheio */
+@keyframes abrir-quadro {
+  from { clip-path: inset(22% 0 round 0.75rem); }
+  to   { clip-path: inset(0 round 0.75rem); }
+}
+html:not([data-navegou]) .abrir-quadro {
+  animation: abrir-quadro 1s cubic-bezier(0.65, 0, 0.15, 1) 0.1s both;
+}
+
+/* Rede lenta: a página atual continua utilizável e esta barra mostra que a próxima está vindo */
+.barra-carregando {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 60;
+  height: 2px;
+  background: #7C3AED;
+  transform: scaleX(0);
+  transform-origin: left;
+  opacity: 0;
+  pointer-events: none;
+}
+.barra-carregando.ativa {
+  opacity: 1;
+  transform: scaleX(0.9);
+  transition: transform 6s cubic-bezier(0.1, 0.7, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation: none !important; }
+  html:not([data-navegou]) .abrir-quadro,
+  .lb-enter-right,
+  .lb-enter-left { animation: none; }
 }

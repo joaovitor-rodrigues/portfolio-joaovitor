@@ -1,126 +1,142 @@
-import Link from "next/link";
 import type { Metadata } from "next";
+import { cache } from "react";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import ProjectCard from "@/components/ProjectCard";
+import Reconhecimento from "@/components/Reconhecimento";
+import DadosEstruturados from "@/components/DadosEstruturados";
+import LinkSuave from "@/components/transicoes/LinkSuave";
 import { getAll as getProjetos } from "@/lib/projetos";
 import { getAll as getCategorias } from "@/lib/categorias";
-import { get as getSite } from "@/lib/site";
+import { get as getContato } from "@/lib/contato";
+import { get } from "@/lib/site";
+import { NOME, SITE_URL, metadados, resumir } from "@/lib/seo";
+
+const getSite = cache(get);
+const getPublicados = cache(async () => (await getProjetos()).filter((p) => p.publicado));
 
 export async function generateMetadata(): Promise<Metadata> {
-  const site = await getSite();
-  return {
-    title: site.metaTitle,
-    description: site.metaDescription,
-  };
+  const [site, publicados] = await Promise.all([getSite(), getPublicados()]);
+  // Uma descrição curta demais desperdiça o espaço no Google; nesse caso vale o texto de abertura
+  const descricao = site.metaDescription.length >= 70 ? site.metaDescription : resumir(site.heroSubtitulo);
+  return metadados({
+    titulo: site.metaTitle,
+    tituloCompleto: true,
+    descricao,
+    caminho: "/",
+    imagem: (publicados.find((p) => p.destaque) ?? publicados[0])?.thumb,
+  });
 }
 
 export default async function Home() {
-  const [site, allProjetos, categorias] = await Promise.all([
+  const [site, publicados, categorias, contato] = await Promise.all([
     getSite(),
-    getProjetos(),
+    getPublicados(),
     getCategorias(),
+    getContato(),
   ]);
-  const publicados = allProjetos.filter((p) => p.publicado);
-  const destaques = publicados.filter((p) => p.destaque);
+  const [principal, ...outros] = publicados.filter((p) => p.destaque).slice(0, 3);
 
-  const categoriasComCount = categorias
-    .map((cat) => ({
-      ...cat,
-      count: publicados.filter((p) => p.categorias?.includes(cat.id)).length,
-    }))
-    .filter((cat) => cat.count > 0)
-    .sort((a, b) => b.count - a.count);
+  const areas = categorias
+    .map((c) => ({ ...c, total: publicados.filter((p) => p.categorias.includes(c.id)).length }))
+    .filter((c) => c.total > 0)
+    .sort((a, b) => b.total - a.total);
 
-  const heroLinhas = site.heroTitulo.split("\\n").join("\n").split("\n");
+  const titulo = site.heroTitulo.replace(/\\n/g, "\n").split("\n").map((l) => l.trim());
 
   return (
     <>
+      <DadosEstruturados
+        dados={{
+          "@context": "https://schema.org",
+          "@type": "Person",
+          name: NOME,
+          url: SITE_URL,
+          jobTitle: "Produtor e realizador audiovisual",
+          description: site.heroSubtitulo,
+          address: { "@type": "PostalAddress", addressLocality: "Porto Alegre", addressRegion: "RS", addressCountry: "BR" },
+          sameAs: contato.links.filter((l) => l.url.startsWith("http")).map((l) => l.url),
+        }}
+      />
       <Nav />
-      <main>
-        {/* Hero */}
-        <section className="pt-[120px] pb-24 px-6 max-w-6xl mx-auto">
-          <div className="max-w-2xl">
-            <h1 className="font-display text-5xl sm:text-6xl font-normal text-[#111118] leading-tight">
-              {heroLinhas.map((linha, i) => (
-                <span key={i}>
-                  {linha}
-                  {i < heroLinhas.length - 1 && <br />}
+      <main id="conteudo">
+        <section className="max-w-6xl mx-auto px-5 sm:px-6 pt-10 sm:pt-16">
+          <div className="grid gap-6 lg:grid-cols-12 lg:items-end lg:gap-8">
+            <h1 className="lg:col-span-7 font-display text-[2.5rem] sm:text-[3.5rem] leading-[1.05] tracking-tight">
+              {titulo.map((linha, i) => (
+                <span key={i} className="block">
+                  {linha}{" "}
                 </span>
               ))}
             </h1>
-            <p className="mt-6 text-lg text-[#6B7280] leading-relaxed max-w-lg">
-              {site.heroSubtitulo}
-            </p>
-            <div className="mt-8 flex flex-wrap gap-4">
-              <Link
-                href="/projetos"
-                className="px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white font-medium rounded-lg transition-colors"
-              >
-                {site.heroCta1Label}
-              </Link>
-              <Link
-                href="/sobre"
-                className="px-6 py-3 border border-[#E5E7EB] text-[#374151] hover:border-purple-300 hover:text-purple-600 font-medium rounded-lg transition-colors"
-              >
-                {site.heroCta2Label}
-              </Link>
+            <div className="lg:col-span-5">
+              <p className="text-[#4B5563] leading-relaxed max-w-xl">{site.heroSubtitulo}</p>
+              <div className="mt-5 flex flex-wrap gap-3">
+                <LinkSuave
+                  href="/projetos"
+                  className="px-5 py-3 bg-purple-600 hover:bg-purple-700 text-white font-medium rounded-lg transition-colors"
+                >
+                  {site.heroCta1Label}
+                </LinkSuave>
+                <LinkSuave
+                  href="/sobre"
+                  className="px-5 py-3 border border-[#D1D5DB] text-[#374151] hover:border-purple-400 hover:text-purple-700 font-medium rounded-lg transition-colors"
+                >
+                  {site.heroCta2Label}
+                </LinkSuave>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* Projetos em Destaque */}
-        {destaques.length > 0 && (
-          <section className="px-6 pb-24 max-w-6xl mx-auto">
-            <div className="flex items-center justify-between mb-8">
-              <h2 className="font-display text-3xl font-normal text-[#111118]">Projetos em Destaque</h2>
-              <Link href="/projetos" className="text-sm text-purple-600 hover:text-purple-700 transition-colors">
-                Ver todos →
-              </Link>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {destaques.slice(0, 3).map((projeto) => (
-                <ProjectCard key={projeto.slug} projeto={projeto} categorias={categorias} priority />
-              ))}
-            </div>
+        {principal && (
+          <section aria-label="Projetos em destaque" className="max-w-6xl mx-auto px-5 sm:px-6 mt-10 sm:mt-12">
+            <ProjectCard projeto={principal} variante="principal" titulo="h2" priority />
+            {outros.length > 0 && (
+              <div className="mt-12 grid sm:grid-cols-2 gap-x-6 gap-y-10">
+                {outros.map((p) => (
+                  <ProjectCard key={p.slug} projeto={p} titulo="h2" sizes="(min-width: 1152px) 540px, (min-width: 640px) 50vw, 100vw" />
+                ))}
+              </div>
+            )}
+            <p className="mt-10">
+              <LinkSuave
+                href="/projetos"
+                className="inline-block py-2 font-medium text-purple-700 underline underline-offset-4 decoration-purple-300 hover:decoration-purple-700 transition-colors"
+              >
+                Ver todos os {publicados.length} projetos
+              </LinkSuave>
+            </p>
           </section>
         )}
 
-        {/* Categorias */}
-        {categoriasComCount.length > 0 && (
-          <section className="px-6 pb-24 max-w-6xl mx-auto">
-            <h2 className="font-display text-3xl font-normal text-[#111118] mb-8">Áreas de Atuação</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {categoriasComCount.map((cat) => (
-                <Link
-                  key={cat.id}
-                  href={`/projetos?categoria=${cat.slug}`}
-                  style={{ "--accent": cat.cor } as React.CSSProperties}
-                  className="group relative flex flex-col justify-between gap-8 p-7 rounded-2xl border-2 border-[var(--accent)] bg-white hover:bg-[var(--accent)] transition-all duration-300"
-                >
-                  <div className="flex items-center justify-between">
-                    <span
-                      className="w-3 h-3 rounded-full transition-colors duration-300 group-hover:bg-white"
-                      style={{ backgroundColor: cat.cor }}
-                    />
-                    <span className="text-xs font-medium tabular-nums text-[var(--accent)] group-hover:text-white/80 transition-colors duration-300">
-                      {cat.count} {cat.count === 1 ? "projeto" : "projetos"}
+        <Reconhecimento projetos={publicados} />
+
+        {areas.length > 0 && (
+          <section className="max-w-6xl mx-auto px-5 sm:px-6 mt-24 sm:mt-32">
+            <h2 className="font-display text-3xl sm:text-4xl tracking-tight">Áreas de atuação</h2>
+            <ul className="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-x-10">
+              {areas.map((area) => (
+                <li key={area.id}>
+                  <LinkSuave
+                    href={`/projetos?categoria=${area.slug}`}
+                    style={{ "--area": area.cor } as React.CSSProperties}
+                    className="group flex items-baseline justify-between gap-4 py-5 border-t border-[#E5E7EB] hover:border-[var(--area)] transition-colors"
+                  >
+                    <span className="flex items-baseline gap-3 font-display text-2xl">
+                      <span
+                        aria-hidden="true"
+                        className="w-2.5 h-2.5 rounded-full bg-[var(--area)] transition-transform duration-300 group-hover:scale-150"
+                      />
+                      {area.nome}
                     </span>
-                  </div>
-                  <div className="flex items-end justify-between gap-4">
-                    <h3 className="font-display text-2xl sm:text-3xl font-normal text-[#111118] group-hover:text-white transition-colors duration-300 leading-tight">
-                      {cat.nome}
-                    </h3>
-                    <svg
-                      className="w-5 h-5 flex-shrink-0 mb-0.5 text-[var(--accent)] group-hover:text-white group-hover:translate-x-1 transition-all duration-300"
-                      fill="none" stroke="currentColor" viewBox="0 0 24 24"
-                    >
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                    </svg>
-                  </div>
-                </Link>
+                    <span className="text-sm text-[#6B7280] tabular-nums">
+                      {area.total} {area.total === 1 ? "projeto" : "projetos"}
+                    </span>
+                  </LinkSuave>
+                </li>
               ))}
-            </div>
+            </ul>
           </section>
         )}
       </main>

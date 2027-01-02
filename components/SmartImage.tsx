@@ -16,16 +16,16 @@ interface Props {
   priority?: boolean;
   /** Para imagens de altura livre (galeria): reserva 3:2 até a foto chegar. */
   reserveSpace?: boolean;
+  /** Versão menor, já carregada, exibida no lugar do esqueleto. */
+  preview?: string;
   className?: string;
   style?: CSSProperties;
 }
 
-type Status = "loading" | "loaded" | "error";
+/** initial: antes do JavaScript; a imagem fica visível mesmo que ele nunca carregue. */
+type Status = "initial" | "loading" | "loaded" | "error";
 
-/**
- * Imagem com esqueleto de carregamento. O elemento pai precisa ser `relative`.
- * O esqueleto fica atrás da imagem, então ela aparece mesmo antes do JavaScript carregar.
- */
+/** Imagem com esqueleto de carregamento. O elemento pai precisa ser `relative`. */
 export default function SmartImage({
   src,
   alt,
@@ -33,11 +33,12 @@ export default function SmartImage({
   sizes,
   priority = false,
   reserveSpace = false,
+  preview,
   className = "",
   style,
 }: Props) {
   const ref = useRef<HTMLImageElement>(null);
-  const [status, setStatus] = useState<Status>("loading");
+  const [status, setStatus] = useState<Status>("initial");
 
   // A imagem pode terminar (ou falhar) antes da hidratação, quando onLoad/onError ainda não existem.
   useEffect(() => {
@@ -49,11 +50,19 @@ export default function SmartImage({
     setStatus(img.naturalWidth > 0 ? "loaded" : "error");
   }, [src]);
 
+  const waiting = status === "initial" || status === "loading";
+
   return (
     <>
-      {status === "loading" && <span aria-hidden="true" className="skeleton absolute inset-0" />}
+      {waiting && (
+        <span
+          aria-hidden="true"
+          className={`absolute inset-0 ${preview ? "bg-cover bg-center" : "skeleton"}`}
+          style={preview ? { backgroundImage: `url("${preview}")` } : undefined}
+        />
+      )}
       {status === "error" && (
-        <span className="absolute inset-0 flex items-center justify-center text-sm text-[#9CA3AF]">
+        <span className="absolute inset-0 flex items-center justify-center text-sm text-[#6B7280]">
           Imagem indisponível
         </span>
       )}
@@ -69,8 +78,8 @@ export default function SmartImage({
         onLoad={() => setStatus("loaded")}
         onError={() => setStatus("error")}
         className={`relative text-transparent ${className} ${
-          reserveSpace && status !== "loaded" ? "aspect-[3/2] object-cover" : ""
-        } ${status === "error" ? "invisible" : ""}`}
+          reserveSpace && waiting ? "aspect-[3/2] object-cover" : ""
+        } ${status === "loading" ? "opacity-0" : ""} ${status === "error" ? "invisible" : ""}`}
         style={style}
       />
     </>

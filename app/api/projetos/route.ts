@@ -2,6 +2,7 @@ export const dynamic = "force-dynamic";
 
 import { NextRequest, NextResponse } from "next/server";
 import * as projetos from "@/lib/projetos";
+import { SESSION_COOKIE, isValidSession } from "@/lib/session";
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
@@ -12,6 +13,11 @@ export async function GET(request: NextRequest) {
     destaqueParam === "true" ? true : destaqueParam === "false" ? false : undefined;
 
   let all = await projetos.getAll();
+
+  // Rascunhos só aparecem para quem está logado no painel
+  if (!(await isValidSession(request.cookies.get(SESSION_COOKIE)?.value))) {
+    all = all.filter((p) => p.publicado);
+  }
 
   if (destaque !== undefined) {
     all = all.filter((p) => p.destaque === destaque);
@@ -32,8 +38,8 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const session = request.cookies.get("admin_session");
-  if (session?.value !== "authenticated") {
+  const session = request.cookies.get(SESSION_COOKIE);
+  if (!(await isValidSession(session?.value))) {
     return NextResponse.json({ error: "Não autorizado" }, { status: 401 });
   }
 

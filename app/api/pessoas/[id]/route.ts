@@ -2,6 +2,7 @@ export const dynamic = "force-dynamic";
 
 import { NextRequest, NextResponse } from "next/server";
 import * as pessoas from "@/lib/pessoas";
+import { SESSION_COOKIE, isValidSession } from "@/lib/session";
 
 interface Params {
   params: { id: string };
@@ -14,8 +15,8 @@ export async function GET(_req: NextRequest, { params }: Params) {
 }
 
 export async function PUT(request: NextRequest, { params }: Params) {
-  const session = request.cookies.get("admin_session");
-  if (session?.value !== "authenticated") {
+  const session = request.cookies.get(SESSION_COOKIE);
+  if (!(await isValidSession(session?.value))) {
     return NextResponse.json({ error: "Não autorizado" }, { status: 401 });
   }
 
@@ -38,8 +39,8 @@ export async function PUT(request: NextRequest, { params }: Params) {
 }
 
 export async function DELETE(request: NextRequest, { params }: Params) {
-  const session = request.cookies.get("admin_session");
-  if (session?.value !== "authenticated") {
+  const session = request.cookies.get(SESSION_COOKIE);
+  if (!(await isValidSession(session?.value))) {
     return NextResponse.json({ error: "Não autorizado" }, { status: 401 });
   }
 

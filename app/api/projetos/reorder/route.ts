@@ -2,6 +2,7 @@ export const dynamic = "force-dynamic";
 
 import { NextRequest, NextResponse } from "next/server";
 import { getBySlug, update } from "@/lib/projetos";
+import { SESSION_COOKIE, isValidSession } from "@/lib/session";
 
 /**
  * PATCH /api/projetos/reorder
@@ -9,8 +10,8 @@ import { getBySlug, update } from "@/lib/projetos";
  * Atribui `ordem: índice` a cada projeto em paralelo.
  */
 export async function PATCH(request: NextRequest) {
-  const session = request.cookies.get("admin_session");
-  if (session?.value !== "authenticated") {
+  const session = request.cookies.get(SESSION_COOKIE);
+  if (!(await isValidSession(session?.value))) {
     return NextResponse.json({ error: "Não autorizado" }, { status: 401 });
   }
 

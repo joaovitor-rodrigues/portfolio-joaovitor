@@ -1,19 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
+import { SESSION_COOKIE, SESSION_SECONDS, createSession, isCorrectPassword } from "@/lib/session";
 
 export async function POST(request: NextRequest) {
-  const body = await request.json();
-  const { password } = body;
+  const body = await request.json().catch(() => null);
+  const session = (await isCorrectPassword(body?.password)) ? await createSession() : null;
 
-  if (password === process.env.ADMIN_PASSWORD) {
-    const response = NextResponse.json({ ok: true });
-    response.cookies.set("admin_session", "authenticated", {
-      httpOnly: true,
-      sameSite: "strict",
-      maxAge: 86400,
-      path: "/",
-    });
-    return response;
+  if (!session) {
+    return NextResponse.json({ error: "Senha incorreta" }, { status: 401 });
   }
 
-  return NextResponse.json({ error: "Senha incorreta" }, { status: 401 });
+  const response = NextResponse.json({ ok: true });
+  response.cookies.set(SESSION_COOKIE, session, {
+    httpOnly: true,
+    sameSite: "strict",
+    secure: process.env.NODE_ENV === "production",
+    maxAge: SESSION_SECONDS,
+    path: "/",
+  });
+  return response;
 }

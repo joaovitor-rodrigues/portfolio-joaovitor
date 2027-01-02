@@ -2,6 +2,7 @@ export const dynamic = "force-dynamic";
 
 import { NextRequest, NextResponse } from "next/server";
 import * as funcoes from "@/lib/funcoes";
+import { SESSION_COOKIE, isValidSession } from "@/lib/session";
 
 export async function GET() {
   const all = await funcoes.getAll();
@@ -9,8 +10,8 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
-  const session = request.cookies.get("admin_session");
-  if (session?.value !== "authenticated") {
+  const session = request.cookies.get(SESSION_COOKIE);
+  if (!(await isValidSession(session?.value))) {
     return NextResponse.json({ error: "Não autorizado" }, { status: 401 });
   }
 

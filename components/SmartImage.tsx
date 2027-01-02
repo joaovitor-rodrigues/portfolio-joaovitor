@@ -62,7 +62,7 @@ export default function SmartImage({
         />
       )}
       {status === "error" && (
-        <span className="absolute inset-0 flex items-center justify-center text-sm text-[#6B7280]">
+        <span className="absolute inset-0 flex items-center justify-center text-sm text-suave">
           Imagem indisponível
         </span>
       )}

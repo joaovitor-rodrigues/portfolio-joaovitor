@@ -56,7 +56,7 @@ export default function Galeria({ fotos, titulo }: { fotos: string[]; titulo: st
             }}
             type="button"
             onClick={() => abrir(i)}
-            className="group relative block w-full overflow-hidden rounded-lg bg-[#F0F0F4] break-inside-avoid mb-3 sm:mb-4 scroll-my-20"
+            className="group relative block w-full overflow-hidden bg-quadro break-inside-avoid mb-3 sm:mb-4 scroll-my-20"
             aria-label={`Ampliar foto ${i + 1} de ${fotos.length}`}
           >
             <SmartImage
@@ -65,8 +65,8 @@ export default function Galeria({ fotos, titulo }: { fotos: string[]; titulo: st
               widths={[480, 800, 1200, 2000]}
               sizes={
                 fotos.length === 1
-                  ? "(min-width: 1152px) 1104px, 100vw"
-                  : "(min-width: 1152px) 357px, (min-width: 1024px) 33vw, 50vw"
+                  ? "(min-width: 1280px) 1232px, 100vw"
+                  : "(min-width: 1280px) 400px, (min-width: 1024px) 33vw, 50vw"
               }
               reserveSpace
               className="w-full h-auto block transition duration-500 ease-out group-hover:scale-[1.03]"

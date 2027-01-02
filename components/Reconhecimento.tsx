@@ -1,10 +1,12 @@
 import type { Projeto } from "@/lib/projetos";
+import Louro from "@/components/Louro";
 import LinkSuave from "@/components/transicoes/LinkSuave";
+import { PAGINA } from "@/components/estilos";
 
-/** "Melhor Filme do Júri Popular, Festival de Cinema de Canoas, 2025" */
-function premioPorExtenso(projeto: Projeto, premio: Projeto["premios"][number]) {
+/** "Categoria Estadual, Festival de Cinema de Canoas, 2025" */
+export function detalhePremio(projeto: Projeto, premio: Projeto["premios"][number]): string {
   const festival = projeto.festivais.find((f) => f.id === premio.festivalId)?.nome;
-  return [festival, premio.ano].filter(Boolean).join(", ");
+  return [premio.categoria, festival, premio.ano].filter(Boolean).join(", ");
 }
 
 /** Prêmios e seleções por filme: prova, para quem está decidindo, de que o trabalho circula. */
@@ -24,47 +26,56 @@ export default function Reconhecimento({ projetos }: { projetos: Projeto[] }) {
     );
   if (filmes.length === 0) return null;
 
+  const premiados = filmes.filter((f) => f.premios.length > 0);
+  const selecionados = filmes.filter((f) => f.festivais.length > 0);
+
   return (
-    <section className="max-w-6xl mx-auto px-5 sm:px-6 mt-24 sm:mt-32">
-      <h2 className="font-display text-3xl sm:text-4xl tracking-tight">Prêmios e festivais</h2>
-      <ul className="mt-8 border-b border-[#E5E7EB]">
-        {filmes.map(({ projeto, premios, festivais }) => {
-          const nomes = festivais.slice(0, 3).map((f) => f.nome);
-          const resto = festivais.length - nomes.length;
-          return (
-            <li key={projeto.slug} className="grid gap-4 md:grid-cols-12 md:gap-8 py-7 border-t border-[#E5E7EB]">
-              <div className="md:col-span-5">
-                <LinkSuave
-                  href={`/projetos/${projeto.slug}`}
-                  className="font-display text-xl leading-snug hover:text-purple-700 transition-colors"
-                >
-                  {projeto.titulo}
-                </LinkSuave>
-                <p className="mt-1 text-sm font-medium text-purple-700">{projeto.funcaoRealizada}</p>
+    <section className={`${PAGINA} mt-24 sm:mt-36`}>
+      <h2 className="tipo-aberto text-3xl sm:text-5xl leading-none">Prêmios e festivais</h2>
+
+      {premiados.map(({ projeto, premios }) => (
+        <div key={projeto.slug} className="mt-12 grid gap-6 lg:grid-cols-12 lg:items-center">
+          <div className="lg:col-span-3">
+            <Filme projeto={projeto} />
+          </div>
+          <ul className="lg:col-span-9 grid sm:grid-cols-2 xl:grid-cols-3 gap-y-8">
+            {premios.map((p) => (
+              <li key={p.id}>
+                <Louro nome={p.nome} detalhe={detalhePremio(projeto, p)} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+
+      {selecionados.length > 0 && (
+        <div className="mt-16 sm:mt-20 bg-quadro p-6 sm:p-10">
+          <h3 className="tipo-aberto text-xl">Seleções em festivais</h3>
+          <dl className="mt-6 space-y-6">
+            {selecionados.map(({ projeto, festivais }) => (
+              <div key={projeto.slug} className="grid gap-1 lg:grid-cols-12 lg:gap-6">
+                <dt className="lg:col-span-4 font-semibold">{projeto.titulo}</dt>
+                <dd className="lg:col-span-8 tipo-estreito text-lg leading-snug">
+                  {festivais.map((f) => f.nome).join(", ")}
+                </dd>
               </div>
-              <div className="md:col-span-7">
-                {premios.length > 0 && (
-                  <ul className="space-y-2 mb-3">
-                    {premios.map((p) => (
-                      <li key={p.id}>
-                        <span className="font-medium">{p.nome}</span>
-                        <span className="block text-sm text-[#6B7280]">{premioPorExtenso(projeto, p)}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                {festivais.length > 0 && (
-                  <p className="text-sm leading-relaxed text-[#6B7280]">
-                    {festivais.length === 1 ? "Selecionado em " : `Selecionado em ${festivais.length} festivais: `}
-                    {nomes.join(", ")}
-                    {resto > 0 && ` e mais ${resto}`}
-                  </p>
-                )}
-              </div>
-            </li>
-          );
-        })}
-      </ul>
+            ))}
+          </dl>
+        </div>
+      )}
     </section>
+  );
+}
+
+function Filme({ projeto }: { projeto: Projeto }) {
+  return (
+    <>
+      <h3 className="tipo-aberto text-2xl leading-[1.1] text-balance">
+        <LinkSuave href={`/projetos/${projeto.slug}`} capa={projeto.slug} className="hover:text-destaque transition-colors">
+          {projeto.titulo}
+        </LinkSuave>
+      </h3>
+      <p className="mt-1.5 text-suave">{projeto.funcaoRealizada}</p>
+    </>
   );
 }

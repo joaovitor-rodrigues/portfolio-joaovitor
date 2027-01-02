@@ -27,7 +27,11 @@ export default function LinkSuave({ href, tipo, capa, ...resto }: Props) {
       href,
       tipo: tipo ?? (capa ? "capa" : "pagina"),
       capa,
-      capaSrc: e.currentTarget.querySelector("img")?.currentSrc,
+      // O still pode estar fora deste link, como no título do filme de abertura
+      capaSrc: (
+        e.currentTarget.querySelector("img") ??
+        (capa ? document.querySelector<HTMLImageElement>(`[data-capa="${CSS.escape(capa)}"] img`) : null)
+      )?.currentSrc,
     });
   }
 

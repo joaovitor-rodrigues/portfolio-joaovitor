@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { ComponentProps, FormEvent } from "react";
 import { useNavegacao } from "@/components/transicoes/Navegacao";
+import { BOTAO_PRINCIPAL } from "@/components/estilos";
 
 interface Props {
   formspreeId: string;
@@ -10,7 +11,7 @@ interface Props {
 }
 
 const CAMPO =
-  "w-full border border-[#9CA3AF] rounded-lg px-4 py-3 text-base bg-white placeholder:text-[#6B7280] focus:outline-none focus:border-purple-600 focus:ring-2 focus:ring-purple-300 transition";
+  "w-full border-[1.5px] border-[#75787E] px-4 py-3 text-lg bg-white focus:outline-none focus:border-destaque focus:ring-1 focus:ring-destaque transition";
 
 export default function ContatoForm({ formspreeId, email }: Props) {
   const { preparar, navegar } = useNavegacao();
@@ -45,7 +46,7 @@ export default function ContatoForm({ formspreeId, email }: Props) {
         <Campo rotulo="E-mail" name="email" type="email" autoComplete="email" required />
       </div>
       <div>
-        <label htmlFor="mensagem" className="block text-sm font-medium mb-1.5">
+        <label htmlFor="mensagem" className="block font-semibold mb-1.5">
           Mensagem
         </label>
         <textarea
@@ -56,14 +57,14 @@ export default function ContatoForm({ formspreeId, email }: Props) {
           aria-describedby="dica-mensagem"
           className={`${CAMPO} resize-y`}
         />
-        <p id="dica-mensagem" className="mt-1.5 text-sm text-[#6B7280]">
+        <p id="dica-mensagem" className="mt-2 text-suave">
           Ajuda saber o tipo de projeto, a cidade e a data prevista.
         </p>
       </div>
 
       <div role="alert">
         {erro && (
-          <p className="text-sm text-[#B91C1C]">
+          <p className="font-medium text-[#A31515]">
             A mensagem não foi enviada. Confira sua conexão e tente de novo
             {email && (
               <>
@@ -81,7 +82,7 @@ export default function ContatoForm({ formspreeId, email }: Props) {
       <button
         type="submit"
         disabled={enviando}
-        className="w-full sm:w-auto px-7 py-3.5 bg-purple-600 hover:bg-purple-700 disabled:opacity-60 disabled:cursor-not-allowed text-white font-medium rounded-lg transition-colors"
+        className={`${BOTAO_PRINCIPAL} w-full sm:w-auto text-lg disabled:opacity-60 disabled:cursor-not-allowed`}
       >
         {enviando ? "Enviando…" : "Enviar mensagem"}
       </button>
@@ -92,7 +93,7 @@ export default function ContatoForm({ formspreeId, email }: Props) {
 function Campo({ rotulo, name, ...resto }: ComponentProps<"input"> & { rotulo: string; name: string }) {
   return (
     <div>
-      <label htmlFor={name} className="block text-sm font-medium mb-1.5">
+      <label htmlFor={name} className="block font-semibold mb-1.5">
         {rotulo}
       </label>
       <input id={name} name={name} className={CAMPO} {...resto} />

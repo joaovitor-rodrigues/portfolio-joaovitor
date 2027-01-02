@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { cache } from "react";
 import { notFound } from "next/navigation";
@@ -6,6 +6,10 @@ import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import ProjectCard from "@/components/ProjectCard";
 import DadosEstruturados from "@/components/DadosEstruturados";
+import Gelatina from "@/components/Gelatina";
+import Louro from "@/components/Louro";
+import { detalhePremio } from "@/components/Reconhecimento";
+import { BOTAO_PRINCIPAL, LINK, PAGINA } from "@/components/estilos";
 import LinkSuave from "@/components/transicoes/LinkSuave";
 import Capa from "@/components/projeto/Capa";
 import Creditos from "@/components/projeto/Creditos";
@@ -23,6 +27,8 @@ import { NOME, SITE_URL, absoluta, descricaoProjeto, metadados } from "@/lib/seo
 interface Props {
   params: { slug: string };
 }
+
+export const viewport: Viewport = { themeColor: "#0C0C0D" };
 
 const getPublicados = cache(async () => (await getProjetos()).filter((p) => p.publicado));
 
@@ -108,12 +114,8 @@ export default async function ProjetoPage({ params }: Props) {
       areas.length > 0 && (
         <span className="flex flex-wrap gap-x-4 gap-y-1">
           {areas.map((a) => (
-            <LinkSuave
-              key={a.id}
-              href={`/projetos?categoria=${a.slug}`}
-              className="inline-flex items-center gap-2 underline underline-offset-4 decoration-[#D1D5DB] hover:text-purple-700 hover:decoration-purple-700 transition-colors"
-            >
-              <span aria-hidden="true" className="w-2 h-2 rounded-full" style={{ backgroundColor: a.cor }} />
+            <LinkSuave key={a.id} href={`/projetos?categoria=${a.slug}`} className={`inline-flex items-center gap-2 ${LINK}`}>
+              <Gelatina cor={a.cor} />
               {a.nome}
             </LinkSuave>
           ))}
@@ -135,93 +137,81 @@ export default async function ProjetoPage({ params }: Props) {
     <>
       <DadosEstruturados dados={dadosDoProjeto(projeto)} />
       <Nav />
-      <main id="conteudo" className="max-w-6xl mx-auto px-5 sm:px-6 pt-6 sm:pt-10">
-        <nav aria-label="Você está em" className="text-sm">
-          <LinkSuave
-            href="/projetos"
-            capa={projeto.slug}
-            className="inline-block py-2 text-[#6B7280] hover:text-purple-700 underline underline-offset-4 decoration-[#D1D5DB] transition-colors"
-          >
+      <main id="conteudo" data-sala-escura className={`${PAGINA} pt-3 sm:pt-5`}>
+        <nav aria-label="Você está em">
+          <LinkSuave href="/projetos" capa={projeto.slug} className={`inline-block py-2 text-suave ${LINK}`}>
             Todos os projetos
           </LinkSuave>
         </nav>
 
-        <div className="mt-2 mb-7 sm:mb-8 sm:flex sm:items-end sm:justify-between sm:gap-8">
+        <div className="mt-3 mb-7 sm:mb-9 sm:flex sm:items-end sm:justify-between sm:gap-10">
           <div>
-            <h1 className="font-display text-4xl sm:text-5xl leading-[1.08] tracking-tight text-balance">{projeto.titulo}</h1>
+            <h1 className="tipo-aberto text-[2.25rem] sm:text-6xl lg:text-7xl leading-[0.98] text-balance">{projeto.titulo}</h1>
             {projeto.funcaoRealizada && (
-              <p className="mt-3 text-lg font-medium text-purple-700">{projeto.funcaoRealizada}</p>
+              <p className="mt-4 text-xl font-semibold text-destaque">{projeto.funcaoRealizada}</p>
             )}
           </div>
           {projeto.videoUrl && (
-            <a
-              href="#video"
-              className="mt-5 sm:mt-0 inline-block flex-shrink-0 px-5 py-3 bg-purple-600 hover:bg-purple-700 text-white font-medium rounded-lg transition-colors"
-            >
+            <a href="#video" className={`mt-6 sm:mt-0 flex-shrink-0 ${BOTAO_PRINCIPAL}`}>
               Assistir
             </a>
           )}
         </div>
 
-        {projeto.thumb && <Capa slug={projeto.slug} src={projeto.thumb} titulo={projeto.titulo} />}
+        {projeto.thumb && (
+          <div className="-mx-5 sm:mx-0">
+            <Capa slug={projeto.slug} src={projeto.thumb} titulo={projeto.titulo} />
+          </div>
+        )}
 
-        <div className="mt-10 sm:mt-12 grid gap-10 lg:grid-cols-12">
+        <div className="mt-10 sm:mt-14 grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-7 space-y-5">
             {projeto.sinopse && (
-              <p className="text-xl leading-relaxed text-[#1F2937] whitespace-pre-line">{projeto.sinopse}</p>
+              <p className="text-xl sm:text-2xl leading-relaxed sm:leading-relaxed whitespace-pre-line">{projeto.sinopse}</p>
             )}
             {projeto.descricaoLonga?.trim() && (
-              <p className="leading-relaxed text-[#4B5563] whitespace-pre-line">{projeto.descricaoLonga}</p>
+              <p className="text-lg leading-relaxed text-suave whitespace-pre-line">{projeto.descricaoLonga}</p>
             )}
           </div>
-          <dl className="lg:col-span-4 lg:col-start-9 text-sm">
+          <dl className="lg:col-span-4 lg:col-start-9 space-y-2.5">
             {ficha
               .filter(([, valor]) => valor)
               .map(([rotulo, valor]) => (
-                <div key={rotulo} className="grid grid-cols-[6.5rem_1fr] gap-3 py-2.5 border-b border-[#E5E7EB]">
-                  <dt className="text-[#6B7280]">{rotulo}</dt>
-                  <dd className="text-[#111118]">{valor}</dd>
+                <div key={rotulo} className="grid grid-cols-[7.5rem_1fr] gap-3">
+                  <dt className="text-suave">{rotulo}</dt>
+                  <dd className="font-medium">{valor}</dd>
                 </div>
               ))}
           </dl>
         </div>
 
-        <div className="space-y-20 sm:space-y-24 mt-16 sm:mt-20">
+        <div className="space-y-20 sm:space-y-28 mt-16 sm:mt-24">
           {projeto.videoUrl && (
-            <section id="video" aria-label="Vídeo" className="scroll-mt-24">
+            <section id="video" aria-label="Vídeo" className="scroll-mt-24 -mx-5 sm:mx-0">
               <Video url={projeto.videoUrl} titulo={projeto.titulo} />
             </section>
           )}
 
           {premios.length + festivais.length > 0 && (
             <section>
-              <h2 className="font-display text-2xl sm:text-3xl tracking-tight">
+              <h2 className={TITULO}>
                 {premios.length === 0 ? "Festivais" : festivais.length === 0 ? "Prêmios" : "Prêmios e festivais"}
               </h2>
               {premios.length > 0 && (
-                <ul className="mt-6 grid sm:grid-cols-2 gap-3">
-                  {premios.map((p) => {
-                    const festival = festivais.find((f) => f.id === p.festivalId)?.nome;
-                    return (
-                      <li key={p.id} className="p-5 rounded-lg bg-[#FEF3C7] text-[#78350F]">
-                        <p className="font-display text-lg leading-snug">{p.nome}</p>
-                        <p className="mt-1 text-sm">{[p.categoria, festival, p.ano].filter(Boolean).join(", ")}</p>
-                      </li>
-                    );
-                  })}
+                <ul className="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-y-10">
+                  {premios.map((p) => (
+                    <li key={p.id}>
+                      <Louro nome={p.nome} detalhe={detalhePremio(projeto, p)} />
+                    </li>
+                  ))}
                 </ul>
               )}
               {festivais.length > 0 && (
-                <ul className="mt-6 border-t border-[#E5E7EB]">
+                <ul className="mt-10 grid md:grid-cols-2 gap-x-12 gap-y-6">
                   {festivais.map((f) => (
-                    <li key={f.id} className="sm:flex items-baseline justify-between gap-6 py-3.5 border-b border-[#E5E7EB]">
-                      <p>
-                        <span className="font-medium">{f.nome}</span>
-                        <span className="text-sm text-[#6B7280]">
-                          {[f.edicao, f.cidade, f.pais].filter(Boolean).map((t) => `, ${t}`).join("")}
-                        </span>
-                      </p>
-                      {f.resultado && <p className="text-sm text-purple-700 sm:text-right">{f.resultado}</p>}
+                    <li key={f.id}>
+                      <p className="text-lg font-semibold leading-snug">{f.nome}</p>
+                      <p className="text-suave">{[f.resultado, f.edicao, f.cidade, f.pais].filter(Boolean).join(", ")}</p>
                     </li>
                   ))}
                 </ul>
@@ -231,7 +221,7 @@ export default async function ProjetoPage({ params }: Props) {
 
           {fotos.length > 0 && (
             <section>
-              <h2 className="mb-6 font-display text-2xl sm:text-3xl tracking-tight">Fotos</h2>
+              <h2 className={`${TITULO} mb-8`}>Fotos</h2>
               <Galeria fotos={fotos} titulo={projeto.titulo} />
             </section>
           )}
@@ -240,10 +230,10 @@ export default async function ProjetoPage({ params }: Props) {
 
           {seguintes.length > 0 && (
             <section>
-              <h2 className="mb-6 font-display text-2xl sm:text-3xl tracking-tight">Continue vendo</h2>
-              <div className="grid sm:grid-cols-2 gap-x-6 gap-y-10">
+              <h2 className={`${TITULO} mb-8`}>Continue vendo</h2>
+              <div className="grid sm:grid-cols-2 gap-x-5 lg:gap-x-6 gap-y-10">
                 {seguintes.map((p) => (
-                  <ProjectCard key={p.slug} projeto={p} sizes="(min-width: 1152px) 540px, (min-width: 640px) 50vw, 100vw" />
+                  <ProjectCard key={p.slug} projeto={p} areas={categorias} />
                 ))}
               </div>
             </section>
@@ -255,14 +245,11 @@ export default async function ProjetoPage({ params }: Props) {
   );
 }
 
+const TITULO = "tipo-aberto text-3xl sm:text-4xl leading-none";
+
 function Externo({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="underline underline-offset-4 decoration-[#D1D5DB] hover:text-purple-700 hover:decoration-purple-700 transition-colors"
-    >
+    <a href={href} target="_blank" rel="noopener noreferrer" className={LINK}>
       {children}
     </a>
   );

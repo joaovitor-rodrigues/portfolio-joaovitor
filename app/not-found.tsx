@@ -1,6 +1,7 @@
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
-import Aviso, { BOTAO_PRINCIPAL, BOTAO_SECUNDARIO } from "@/components/Aviso";
+import Aviso from "@/components/Aviso";
+import { BOTAO_PRINCIPAL, BOTAO_SECUNDARIO } from "@/components/estilos";
 import LinkSuave from "@/components/transicoes/LinkSuave";
 
 export default function NotFound() {

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
-import Aviso, { BOTAO_PRINCIPAL } from "@/components/Aviso";
+import Aviso from "@/components/Aviso";
+import { BOTAO_PRINCIPAL } from "@/components/estilos";
 import LinkSuave from "@/components/transicoes/LinkSuave";
 
 export const metadata: Metadata = {

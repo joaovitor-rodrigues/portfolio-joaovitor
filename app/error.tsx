@@ -1,7 +1,8 @@
 "use client";
 
 import Nav from "@/components/Nav";
-import Aviso, { BOTAO_PRINCIPAL } from "@/components/Aviso";
+import Aviso from "@/components/Aviso";
+import { BOTAO_PRINCIPAL } from "@/components/estilos";
 
 export default function ErrorPage({ reset }: { reset: () => void }) {
   return (

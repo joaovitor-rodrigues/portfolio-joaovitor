@@ -8,6 +8,7 @@ import LinkSuave from "@/components/transicoes/LinkSuave";
 import { getAll as getProjetos } from "@/lib/projetos";
 import { getAll as getCategorias } from "@/lib/categorias";
 import { metadados } from "@/lib/seo";
+import { LINK, PAGINA } from "@/components/estilos";
 
 interface Props {
   searchParams: { categoria?: string; funcao?: string };
@@ -53,12 +54,12 @@ export default async function ProjetosPage({ searchParams }: Props) {
   return (
     <>
       <Nav />
-      <main id="conteudo" className="max-w-6xl mx-auto px-5 sm:px-6 pt-10 sm:pt-16">
-        <h1 className="font-display text-4xl sm:text-5xl tracking-tight">{funcao ?? "Projetos"}</h1>
+      <main id="conteudo" className={`${PAGINA} pt-8 sm:pt-12`}>
+        <h1 className="tipo-aberto text-[2.5rem] sm:text-7xl leading-none">{funcao ?? "Projetos"}</h1>
 
         <div className="mt-8 mb-10">
           {funcao ? (
-            <LinkSuave href="/projetos" tipo="filtro" className="inline-block py-2 text-purple-700 underline underline-offset-4">
+            <LinkSuave href="/projetos" tipo="filtro" className={`inline-block py-2 ${LINK}`}>
               Ver todas as funções
             </LinkSuave>
           ) : (
@@ -67,11 +68,11 @@ export default async function ProjetosPage({ searchParams }: Props) {
         </div>
 
         {projetos.length > 0 ? (
-          <ProjectGrid projetos={projetos} />
+          <ProjectGrid projetos={projetos} areas={categorias} />
         ) : (
-          <p className="py-24 text-center text-[#6B7280]">
+          <p className="py-24 text-center text-suave">
             Nenhum projeto aqui ainda.{" "}
-            <LinkSuave href="/projetos" className="text-purple-700 underline underline-offset-4">
+            <LinkSuave href="/projetos" className={LINK}>
               Ver todos os projetos
             </LinkSuave>
           </p>

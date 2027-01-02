@@ -15,7 +15,7 @@ export default function Video({ url, titulo }: { url: string; titulo: string }) 
         src={id ? `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0` : url}
         title={`Vídeo: ${titulo}`}
         loading="lazy"
-        className="w-full aspect-video rounded-xl bg-black"
+        className="w-full aspect-video bg-black"
         allowFullScreen
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
       />
@@ -27,7 +27,7 @@ export default function Video({ url, titulo }: { url: string; titulo: string }) 
       type="button"
       onClick={() => setTocando(true)}
       aria-label={`Assistir a ${titulo}`}
-      className="group relative block w-full aspect-video overflow-hidden rounded-xl bg-black"
+      className="group relative block w-full aspect-video overflow-hidden bg-black"
     >
       <img
         src={`https://i.ytimg.com/vi/${id}/maxresdefault.jpg`}
@@ -44,8 +44,8 @@ export default function Video({ url, titulo }: { url: string; titulo: string }) 
         className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
       />
       <span className="absolute inset-0 flex items-center justify-center">
-        <span className="w-20 h-20 rounded-full bg-white flex items-center justify-center transition-transform duration-300 group-hover:scale-110">
-          <svg aria-hidden="true" className="w-8 h-8 ml-1 text-purple-700" viewBox="0 0 24 24" fill="currentColor">
+        <span className="w-20 h-20 rounded-full bg-destaque flex items-center justify-center transition-transform duration-300 group-hover:scale-110">
+          <svg aria-hidden="true" className="w-8 h-8 ml-1 text-sobre-destaque" viewBox="0 0 24 24" fill="currentColor">
             <path d="M7 4.500v15l12.500-7.500z" />
           </svg>
         </span>

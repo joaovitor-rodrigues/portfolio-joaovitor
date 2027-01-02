@@ -156,7 +156,7 @@ function Foto({ src, alt, miniatura, className }: FotoProps) {
   return (
     <div
       onClick={(e) => e.stopPropagation()}
-      className={`foto-aberta relative overflow-hidden rounded-lg bg-cover bg-center ${className}`}
+      className={`foto-aberta relative overflow-hidden bg-cover bg-center ${className}`}
       style={{
         aspectRatio: proporcao,
         width: `min(92vw, ${84 * proporcao}vh)`,
@@ -164,7 +164,7 @@ function Foto({ src, alt, miniatura, className }: FotoProps) {
       }}
     >
       {!carregada && !inicial && (
-        <span aria-hidden="true" className="absolute inset-0 rounded-lg bg-white/10 animate-pulse" />
+        <span aria-hidden="true" className="absolute inset-0 bg-white/10 animate-pulse" />
       )}
       <img
         src={src}

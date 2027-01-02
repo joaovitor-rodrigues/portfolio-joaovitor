@@ -3,14 +3,17 @@ import { cache } from "react";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import ProjectCard from "@/components/ProjectCard";
+import Mostruario from "@/components/Mostruario";
 import Reconhecimento from "@/components/Reconhecimento";
+import SmartImage from "@/components/SmartImage";
 import DadosEstruturados from "@/components/DadosEstruturados";
 import LinkSuave from "@/components/transicoes/LinkSuave";
+import { BOTAO_PRINCIPAL, BOTAO_SECUNDARIO, LINK, PAGINA } from "@/components/estilos";
 import { getAll as getProjetos } from "@/lib/projetos";
 import { getAll as getCategorias } from "@/lib/categorias";
 import { get as getContato } from "@/lib/contato";
 import { get } from "@/lib/site";
-import { NOME, SITE_URL, metadados, resumir } from "@/lib/seo";
+import { NOME, SITE_URL, fichaCurta, metadados, resumir } from "@/lib/seo";
 
 const getSite = cache(get);
 const getPublicados = cache(async () => (await getProjetos()).filter((p) => p.publicado));
@@ -60,83 +63,90 @@ export default async function Home() {
       />
       <Nav />
       <main id="conteudo">
-        <section className="max-w-6xl mx-auto px-5 sm:px-6 pt-10 sm:pt-16">
-          <div className="grid gap-6 lg:grid-cols-12 lg:items-end lg:gap-8">
-            <h1 className="lg:col-span-7 font-display text-[2.5rem] sm:text-[3.5rem] leading-[1.05] tracking-tight">
-              {titulo.map((linha, i) => (
-                <span key={i} className="block">
-                  {linha}{" "}
-                </span>
-              ))}
-            </h1>
-            <div className="lg:col-span-5">
-              <p className="text-[#4B5563] leading-relaxed max-w-xl">{site.heroSubtitulo}</p>
-              <div className="mt-5 flex flex-wrap gap-3">
-                <LinkSuave
-                  href="/projetos"
-                  className="px-5 py-3 bg-purple-600 hover:bg-purple-700 text-white font-medium rounded-lg transition-colors"
-                >
+        <div className={PAGINA}>
+          <h1 className="tipo-aberto abrir-titulo pt-6 sm:pt-8 text-[2.125rem] sm:text-[clamp(3rem,5.5vw,5rem)] leading-[0.98]">
+            {titulo.map((linha, i) => (
+              <span key={i} className="block">
+                {linha}{" "}
+              </span>
+            ))}
+          </h1>
+
+          <div className="mt-7 lg:mt-9 grid gap-8 lg:gap-x-10 lg:gap-y-0 lg:grid-cols-12 lg:grid-rows-[1fr_auto]">
+            <div className="lg:col-span-4 lg:col-start-9">
+              <p className="text-lg leading-relaxed">{site.heroSubtitulo}</p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <LinkSuave href="/projetos" className={BOTAO_PRINCIPAL}>
                   {site.heroCta1Label}
                 </LinkSuave>
-                <LinkSuave
-                  href="/sobre"
-                  className="px-5 py-3 border border-[#D1D5DB] text-[#374151] hover:border-purple-400 hover:text-purple-700 font-medium rounded-lg transition-colors"
-                >
+                <LinkSuave href="/sobre" className={BOTAO_SECUNDARIO}>
                   {site.heroCta2Label}
                 </LinkSuave>
               </div>
             </div>
-          </div>
-        </section>
 
-        {principal && (
-          <section aria-label="Projetos em destaque" className="max-w-6xl mx-auto px-5 sm:px-6 mt-10 sm:mt-12">
-            <ProjectCard projeto={principal} variante="principal" titulo="h2" priority />
-            {outros.length > 0 && (
-              <div className="mt-12 grid sm:grid-cols-2 gap-x-6 gap-y-10">
-                {outros.map((p) => (
-                  <ProjectCard key={p.slug} projeto={p} titulo="h2" sizes="(min-width: 1152px) 540px, (min-width: 640px) 50vw, 100vw" />
-                ))}
-              </div>
+            {principal && (
+              <>
+                {/* O quadro encosta na borda esquerda da tela; no celular, nas duas */}
+                <LinkSuave
+                  href={`/projetos/${principal.slug}`}
+                  capa={principal.slug}
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  className="sangrar group block -mx-5 sm:-mx-6 lg:mr-0 lg:col-span-8 lg:col-start-1 lg:row-start-1 lg:row-span-2"
+                >
+                  <div data-capa={principal.slug} className="abrir-quadro relative aspect-video overflow-hidden bg-quadro">
+                    {principal.thumb && (
+                      <SmartImage
+                        src={principal.thumb}
+                        alt=""
+                        widths={[800, 1200, 2000]}
+                        sizes="(min-width: 1024px) 70vw, 100vw"
+                        priority
+                        className="w-full h-full object-cover transition duration-700 ease-out group-hover:scale-[1.02]"
+                      />
+                    )}
+                  </div>
+                </LinkSuave>
+                <div className="-mt-3 lg:mt-0 lg:col-span-4 lg:col-start-9 lg:row-start-2 lg:self-end">
+                  <h2 className="tipo-aberto text-2xl leading-[1.08] text-balance">
+                    <LinkSuave
+                      href={`/projetos/${principal.slug}`}
+                      capa={principal.slug}
+                      className="hover:text-destaque transition-colors"
+                    >
+                      {principal.titulo}
+                    </LinkSuave>
+                  </h2>
+                  <p className="mt-2 font-medium">{principal.funcaoRealizada}</p>
+                  <p className="text-suave">{fichaCurta(principal)}</p>
+                </div>
+              </>
             )}
-            <p className="mt-10">
-              <LinkSuave
-                href="/projetos"
-                className="inline-block py-2 font-medium text-purple-700 underline underline-offset-4 decoration-purple-300 hover:decoration-purple-700 transition-colors"
-              >
-                Ver todos os {publicados.length} projetos
-              </LinkSuave>
-            </p>
-          </section>
-        )}
+          </div>
+
+          {outros.length > 0 && (
+            <section aria-label="Outros projetos em destaque" className="mt-16 sm:mt-20 grid sm:grid-cols-2 gap-x-5 lg:gap-x-6 gap-y-10">
+              {outros.map((p) => (
+                <ProjectCard key={p.slug} projeto={p} areas={categorias} titulo="h2" />
+              ))}
+            </section>
+          )}
+          <p className="mt-10">
+            <LinkSuave href="/projetos" className={`inline-block py-2 text-lg font-semibold ${LINK}`}>
+              Ver todos os {publicados.length} projetos
+            </LinkSuave>
+          </p>
+        </div>
 
         <Reconhecimento projetos={publicados} />
 
         {areas.length > 0 && (
-          <section className="max-w-6xl mx-auto px-5 sm:px-6 mt-24 sm:mt-32">
-            <h2 className="font-display text-3xl sm:text-4xl tracking-tight">Áreas de atuação</h2>
-            <ul className="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-x-10">
-              {areas.map((area) => (
-                <li key={area.id}>
-                  <LinkSuave
-                    href={`/projetos?categoria=${area.slug}`}
-                    style={{ "--area": area.cor } as React.CSSProperties}
-                    className="group flex items-baseline justify-between gap-4 py-5 border-t border-[#E5E7EB] hover:border-[var(--area)] transition-colors"
-                  >
-                    <span className="flex items-baseline gap-3 font-display text-2xl">
-                      <span
-                        aria-hidden="true"
-                        className="w-2.5 h-2.5 rounded-full bg-[var(--area)] transition-transform duration-300 group-hover:scale-150"
-                      />
-                      {area.nome}
-                    </span>
-                    <span className="text-sm text-[#6B7280] tabular-nums">
-                      {area.total} {area.total === 1 ? "projeto" : "projetos"}
-                    </span>
-                  </LinkSuave>
-                </li>
-              ))}
-            </ul>
+          <section className="mt-24 sm:mt-36">
+            <h2 className={`${PAGINA} tipo-aberto text-3xl sm:text-5xl leading-none`}>Áreas de atuação</h2>
+            <div className="mt-8 sm:mt-10">
+              <Mostruario areas={areas} />
+            </div>
           </section>
         )}
       </main>

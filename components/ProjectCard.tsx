@@ -1,15 +1,16 @@
 import Link from "next/link";
 import { Projeto } from "@/lib/projetos";
 import { Categoria } from "@/lib/categorias";
-import { resolveImageUrl } from "@/lib/gdrive";
+import SmartImage from "@/components/SmartImage";
 
 interface Props {
   projeto: Projeto;
   categoria?: Categoria;   // mantido por compatibilidade; não usado
   categorias?: Categoria[];
+  priority?: boolean;      // cards visíveis ao abrir a página
 }
 
-export default function ProjectCard({ projeto, categorias = [] }: Props) {
+export default function ProjectCard({ projeto, categorias = [], priority = false }: Props) {
   const projCats = (projeto.categorias ?? [])
     .map((id) => categorias.find((c) => c.id === id))
     .filter(Boolean) as Categoria[];
@@ -20,9 +21,12 @@ export default function ProjectCard({ projeto, categorias = [] }: Props) {
         {/* Thumbnail */}
         <div className="relative aspect-video overflow-hidden bg-[#F8F8FA]">
           {projeto.thumb ? (
-            <img
-              src={resolveImageUrl(projeto.thumb)}
+            <SmartImage
+              src={projeto.thumb}
               alt={projeto.titulo}
+              widths={[480, 800, 1200]}
+              sizes="(min-width: 1024px) 352px, (min-width: 640px) 50vw, 100vw"
+              priority={priority}
               className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
             />
           ) : (

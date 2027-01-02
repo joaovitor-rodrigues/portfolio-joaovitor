@@ -1,7 +1,7 @@
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import { get } from "@/lib/sobre";
-import { resolveImageUrl } from "@/lib/gdrive";
+import SmartImage from "@/components/SmartImage";
 import { applyCropStyles } from "@/lib/fotoCrop";
 
 export default async function SobrePage() {
@@ -52,15 +52,19 @@ export default async function SobrePage() {
           {(sobre.mostrarFoto || sobre.mostrarStats) && (
             <div>
               {sobre.mostrarFoto && (
-                <div className="aspect-[3/4] bg-[#F8F8FA] rounded-2xl border border-[#E5E7EB] overflow-hidden">
+                <div className="relative aspect-[3/4] bg-[#F8F8FA] rounded-2xl border border-[#E5E7EB] overflow-hidden">
                   {sobre.fotoUrl && (() => {
                     const { imgStyle } = applyCropStyles(
                       sobre.fotoCrop ?? { x: 50, y: 50, scale: 1 }
                     );
                     return (
-                      <img
-                        src={resolveImageUrl(sobre.fotoUrl)}
+                      <SmartImage
+                        src={sobre.fotoUrl}
                         alt="Foto de perfil"
+                        widths={[800, 1200, 2000]}
+                        // Foto deitada recortada em pé: precisa ser mais larga que o quadro
+                        sizes="(min-width: 1024px) 1200px, 200vw"
+                        priority
                         style={imgStyle}
                       />
                     );

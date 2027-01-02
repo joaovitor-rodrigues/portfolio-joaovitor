@@ -16,9 +16,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Home() {
-  const site = await getSite();
-  const allProjetos = await getProjetos();
-  const categorias = await getCategorias();
+  const [site, allProjetos, categorias] = await Promise.all([
+    getSite(),
+    getProjetos(),
+    getCategorias(),
+  ]);
   const publicados = allProjetos.filter((p) => p.publicado);
   const destaques = publicados.filter((p) => p.destaque);
 
@@ -78,7 +80,7 @@ export default async function Home() {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {destaques.slice(0, 3).map((projeto) => (
-                <ProjectCard key={projeto.slug} projeto={projeto} categorias={categorias} />
+                <ProjectCard key={projeto.slug} projeto={projeto} categorias={categorias} priority />
               ))}
             </div>
           </section>

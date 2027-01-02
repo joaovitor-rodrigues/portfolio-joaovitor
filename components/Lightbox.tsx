@@ -38,7 +38,7 @@ export default function Lightbox({ images, index, onClose, onPrev, onNext, onJum
       images[(index + 1) % images.length],
       images[(index - 1 + images.length) % images.length],
     ].filter((url, i, arr) => url && arr.indexOf(url) === i);
-    adj.forEach((url) => { const img = new Image(); img.src = resolveImageUrl(url); });
+    adj.forEach((url) => { const img = new Image(); img.src = resolveImageUrl(url, 2000); });
   }, [index, images]);
 
   function handleNext(e: React.MouseEvent) {
@@ -122,7 +122,7 @@ export default function Lightbox({ images, index, onClose, onPrev, onNext, onJum
         {/* key forces remount → CSS animation replays */}
         <div key={animKey} className={enterClass}>
           <img
-            src={resolveImageUrl(images[index])}
+            src={resolveImageUrl(images[index], 2000)}
             alt={`Imagem ${index + 1}`}
             decoding="async"
             onLoad={() => setLoaded(true)}

@@ -32,3 +32,16 @@ html {
 }
 .lb-enter-right { animation: lb-slide-right 0.38s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .lb-enter-left  { animation: lb-slide-left  0.38s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* Esqueleto de carregamento das imagens */
+@keyframes skeleton-shimmer {
+  from { background-position: 150% 0; }
+  to   { background-position: -50% 0; }
+}
+.skeleton {
+  background: linear-gradient(100deg, #ECECF1 35%, #F8F8FA 50%, #ECECF1 65%) 0 0 / 200% 100%;
+  animation: skeleton-shimmer 1.4s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; }
+}

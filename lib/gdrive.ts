@@ -9,8 +9,13 @@
  *  - https://drive.google.com/uc?id=FILE_ID&...
  *
  * Se a URL não for do Google Drive, é retornada sem alteração.
+ *
+ * Com `width`, o proxy entrega a imagem já reduzida; sem ele, entrega o arquivo original.
  */
-export function resolveImageUrl(url: string): string {
+export const IMAGE_WIDTHS = [96, 480, 800, 1200, 2000] as const;
+export type ImageWidth = (typeof IMAGE_WIDTHS)[number];
+
+export function resolveImageUrl(url: string, width?: ImageWidth): string {
   if (!url) return url;
 
   let fileId: string | null = null;
@@ -27,8 +32,15 @@ export function resolveImageUrl(url: string): string {
 
   if (fileId) {
     const driveUrl = `https://drive.google.com/uc?export=view&id=${fileId}`;
-    return `/api/image?url=${encodeURIComponent(driveUrl)}`;
+    const proxyUrl = `/api/image?url=${encodeURIComponent(driveUrl)}`;
+    return width ? `${proxyUrl}&w=${width}` : proxyUrl;
   }
 
   return url;
+}
+
+/** srcset com as larguras pedidas, ou undefined se a imagem não vier do Drive (não há como reduzir). */
+export function imageSrcSet(url: string, widths: ImageWidth[]): string | undefined {
+  if (!resolveImageUrl(url)?.startsWith("/api/image")) return undefined;
+  return widths.map((w) => `${resolveImageUrl(url, w)} ${w}w`).join(", ");
 }

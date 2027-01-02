@@ -9,6 +9,7 @@ import { DepartamentoEquipe } from "@/lib/departamentos";
 import { Pessoa } from "@/lib/pessoas";
 import { resolveImageUrl } from "@/lib/gdrive";
 import Lightbox from "@/components/Lightbox";
+import SmartImage from "@/components/SmartImage";
 
 interface Props {
   projeto: Projeto;
@@ -36,12 +37,13 @@ export default function ProjetoClient({ projeto, categorias = [], funcoes = [], 
     <>
       {/* Hero thumb */}
       {projeto.thumb && (
-        <div className="w-full aspect-video overflow-hidden rounded-xl mb-10 bg-[#F8F8FA]">
-          <img
-            src={resolveImageUrl(projeto.thumb)}
+        <div className="relative w-full aspect-video overflow-hidden rounded-xl mb-10 bg-[#F8F8FA]">
+          <SmartImage
+            src={projeto.thumb}
             alt={projeto.titulo}
-            fetchPriority="high"
-            decoding="async"
+            widths={[800, 1200, 2000]}
+            sizes="(min-width: 1024px) 976px, 100vw"
+            priority
             className="w-full h-full object-cover"
           />
         </div>
@@ -182,11 +184,16 @@ export default function ProjetoClient({ projeto, categorias = [], funcoes = [], 
                 className="group relative block w-full overflow-hidden rounded-xl bg-[#F8F8FA] focus:outline-none focus:ring-2 focus:ring-purple-400 break-inside-avoid mb-4"
                 aria-label={`Abrir imagem ${i + 1} em tela cheia`}
               >
-                <img
-                  src={resolveImageUrl(url)}
+                <SmartImage
+                  src={url}
                   alt={`Galeria ${i + 1}`}
-                  loading="lazy"
-                  decoding="async"
+                  widths={[480, 800, 1200, 2000]}
+                  sizes={
+                    galeriaFiltrada.length === 1
+                      ? "(min-width: 1024px) 976px, 100vw"
+                      : "(min-width: 1024px) 315px, (min-width: 640px) 50vw, 100vw"
+                  }
+                  reserveSpace
                   className="w-full h-auto block transition-transform duration-500 group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
@@ -224,7 +231,7 @@ export default function ProjetoClient({ projeto, categorias = [], funcoes = [], 
                 const igUsername = instagramUrl?.replace(/^@/, "") ?? null;
                 const igHandle = igUsername ? `@${igUsername}` : null;
                 const igHref = igUsername ? `https://instagram.com/${igUsername}` : null;
-                const avatarSrc = fotoUrl ? resolveImageUrl(fotoUrl) : null;
+                const avatarSrc = fotoUrl ? resolveImageUrl(fotoUrl, 96) : null;
                 return (
                   <div key={m.id} className="flex flex-col gap-2 p-4 rounded-xl border border-[#E5E7EB] bg-[#F8F8FA]">
                     {/* Avatar + Nome do ator */}
@@ -346,7 +353,7 @@ export default function ProjetoClient({ projeto, categorias = [], funcoes = [], 
                             const igUsername = instagramUrl?.replace(/^@/, "") ?? null;
                             const igHandle = igUsername ? `@${igUsername}` : null;
                             const igHref = igUsername ? `https://instagram.com/${igUsername}` : null;
-                            const avatarSrc = fotoUrl ? resolveImageUrl(fotoUrl) : null;
+                            const avatarSrc = fotoUrl ? resolveImageUrl(fotoUrl, 96) : null;
 
                             return (
                               <div

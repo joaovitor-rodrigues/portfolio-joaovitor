@@ -30,9 +30,7 @@ export default function ProjectCard({
       <LinkSuave href={`/projetos/${projeto.slug}`} capa={projeto.slug} className="group block rounded-xl">
         <div
           data-capa={projeto.slug}
-          className={`relative overflow-hidden rounded-xl bg-[#F0F0F4] ${
-            principal ? "abrir-quadro aspect-video lg:aspect-[2/1]" : "aspect-video"
-          }`}
+          className={`relative aspect-video overflow-hidden rounded-xl bg-[#F0F0F4] ${principal ? "abrir-quadro" : ""}`}
         >
           {projeto.thumb ? (
             <SmartImage

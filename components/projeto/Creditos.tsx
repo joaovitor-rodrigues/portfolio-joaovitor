@@ -84,8 +84,9 @@ function Bloco({ titulo, children }: { titulo: string; children: React.ReactNode
 
 function Linha({ funcao, nomes }: { funcao: string; nomes: Nome[] }) {
   return (
-    <div className="grid grid-cols-2 gap-x-5 leading-snug">
-      <dt className="text-right text-[#6B7280] py-0.5">{funcao}</dt>
+    // Sem função (elenco de documentário), o nome fica sozinho no centro
+    <div className={funcao ? "grid grid-cols-2 gap-x-5 leading-snug" : "flex justify-center leading-snug"}>
+      <dt className={funcao ? "text-right text-[#6B7280] py-0.5" : "sr-only"}>{funcao || "Participação"}</dt>
       <dd>
         {nomes.map((n) => {
           const usuario = n.instagramUrl?.trim().replace(/^@/, "");

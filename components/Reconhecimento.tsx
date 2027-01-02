@@ -38,7 +38,8 @@ export default function Reconhecimento({ projetos }: { projetos: Projeto[] }) {
           <div className="lg:col-span-3">
             <Filme projeto={projeto} />
           </div>
-          <ul className="lg:col-span-9 grid sm:grid-cols-2 xl:grid-cols-3 gap-y-8">
+          {/* Quatro prêmios em 2 × 2, para nenhum sobrar sozinho na linha */}
+          <ul className={`lg:col-span-9 grid sm:grid-cols-2 gap-y-8 ${premios.length === 4 ? "" : "xl:grid-cols-3"}`}>
             {premios.map((p) => (
               <li key={p.id}>
                 <Louro nome={p.nome} detalhe={detalhePremio(projeto, p)} />

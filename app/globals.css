@@ -130,8 +130,10 @@ html[data-transicao="foto"] .foto-aberta { view-transition-name: foto; }
 
 @keyframes sumir   { to   { opacity: 0; } }
 @keyframes aparecer { from { opacity: 0; } }
-::view-transition-old(root) { animation: sumir 0.2s ease both; }
-::view-transition-new(root) { animation: aparecer 0.35s ease both; }
+::view-transition-old(root),
+::view-transition-old(cabecalho) { animation: sumir 0.2s ease both; }
+::view-transition-new(root),
+::view-transition-new(cabecalho) { animation: aparecer 0.35s ease both; }
 
 /* O still do card cresce até virar a capa; o recorte acompanha a proporção */
 ::view-transition-group(capa) { animation-duration: 0.55s; }

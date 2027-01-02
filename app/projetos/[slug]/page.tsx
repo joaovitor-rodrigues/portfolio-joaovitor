@@ -198,7 +198,9 @@ export default async function ProjetoPage({ params }: Props) {
                 {premios.length === 0 ? "Festivais" : festivais.length === 0 ? "Prêmios" : "Prêmios e festivais"}
               </h2>
               {premios.length > 0 && (
-                <ul className="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-y-10">
+                <ul
+                  className={`mt-10 grid sm:grid-cols-2 gap-y-10 ${premios.length === 4 ? "xl:grid-cols-4" : "lg:grid-cols-3"}`}
+                >
                   {premios.map((p) => (
                     <li key={p.id}>
                       <Louro nome={p.nome} detalhe={detalhePremio(projeto, p)} />
